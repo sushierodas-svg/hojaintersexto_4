@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarea Interactiva - Interdependencia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .contenedor {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .encabezado {
+            background: linear-gradient(135deg, #244b5a 0%, #db6015 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .encabezado h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .info-tarea {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+
+        .contenido {
+            padding: 30px;
+        }
+
+        .actividad {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .actividad.activa {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .titulo-actividad {
+            color: #244b5a;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #db6015;
+            padding-bottom: 10px;
+        }
+
+        .puntuacion-actividad {
+            background: linear-gradient(135deg, rgba(247, 190, 0, 0.2) 0%, rgba(219, 96, 21, 0.15) 100%);
+            border-left: 5px solid #f7be00;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .pregunta {
+            background: #f0f8ff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #db6015;
+        }
+
+        .pregunta p {
+            color: #333;
+            font-size: 1.05em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .opcion {
+            background: white;
+            border: 2px solid #ccc;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .opcion:hover {
+            border-color: #db6015;
+            background: rgba(247, 190, 0, 0.05);
+            transform: translateX(5px);
+        }
+
+        .opcion.seleccionada {
+            background: #db6015;
+            color: white;
+            border-color: #db6015;
+        }
+
+        .opcion.correcta {
+            background: rgba(34, 180, 76, 0.2);
+            color: #1b7d3f;
+            border-color: #22b44c;
+        }
+
+        .opcion.incorrecta {
+            background: rgba(220, 53, 69, 0.2);
+            color: #9a2626;
+            border-color: #dc3545;
+        }
+
+        .retroalimentacion {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .retroalimentacion.correcta {
+            background: rgba(34, 180, 76, 0.15);
+            color: #1b7d3f;
+            border-left: 4px solid #22b44c;
+            display: block;
+        }
+
+        .retroalimentacion.incorrecta {
+            background: rgba(220, 53, 69, 0.15);
+            color: #9a2626;
+            border-left: 4px solid #dc3545;
+            display: block;
+        }
+
+        .navegacion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f8ff;
+        }
+
+        .boton-nav {
+            background: linear-gradient(135deg, #db6015, #f7be00);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .boton-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(219, 96, 21, 0.3);
+        }
+
+        .boton-nav:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .indicador-progreso {
+            color: #666;
+            font-weight: bold;
+        }
+
+        .pantalla-resultado {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .pantalla-resultado.activa {
+            display: block;
+        }
+
+        .sello-resultado {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .resultado-titulo {
+            color: #244b5a;
+            font-size: 2em;
+            margin: 20px 0;
+        }
+
+        .puntuacion-final {
+            background: linear-gradient(135deg, #f7be00 0%, #db6015 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            margin: 20px 0;
+        }
+
+        .puntuacion-grande {
+            font-size: 3em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .boton-reiniciar {
+            background: linear-gradient(135deg, #244b5a, #db6015);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .boton-reiniciar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(36, 75, 90, 0.3);
+        }
+
+        .boton-descargar {
+            background: linear-gradient(135deg, #22b44c, #1b7d3f);
+        }
+
+        .boton-descargar:hover {
+            box-shadow: 0 4px 15px rgba(34, 180, 76, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <!-- ENCABEZADO -->
+        <div class="encabezado">
+            <h1>📊 TAREA INTERACTIVA</h1>
+            <p>Interdependencia de los seres vivos</p>
+            <div class="info-tarea">
+                <div>🎓 Grado 6 Primaria</div>
+                <div>📝 Lección 4</div>
+                <div>⭐ 4 puntos totales</div>
+            </div>
+        </div>
+
+        <!-- CONTENIDO -->
+        <div class="contenido">
+            <!-- ACTIVIDAD 1 -->
+            <div class="actividad activa" id="actividad-1">
+                <h2 class="titulo-actividad">🎯 Actividad 1: ¿Qué necesitan los seres vivos?</h2>
+                <div class="puntuacion-actividad">Valor: <strong>1 punto</strong></div>
+
+                <div class="pregunta">
+                    <p>¿Cuál de estas opciones incluye TODO lo que necesita un ser vivo para sobrevivir?</p>
+                    <div class="opcion" onclick="verificarRespuesta(1, 'a', this)">
+                        A) Comida y agua solamente
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(1, 'b', this)">
+                        B) Alimento, agua, aire y un lugar donde vivir
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(1, 'c', this)">
+                        C) Solo oxígeno
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(1, 'd', this)">
+                        D) Luz solar todo el día
+                    </div>
+                    <div class="retroalimentacion" id="feedback-1"></div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 2 -->
+            <div class="actividad" id="actividad-2">
+                <h2 class="titulo-actividad">🎯 Actividad 2: Tipos de relaciones entre organismos</h2>
+                <div class="puntuacion-actividad">Valor: <strong>1 punto</strong></div>
+
+                <div class="pregunta">
+                    <p>Una abeja se alimenta del néctar de una flor. Mientras lo hace, el polvo de la flor queda en la abeja y la poliniza. Así la flor puede reproducirse. ¿Qué tipo de relación es?</p>
+                    <div class="opcion" onclick="verificarRespuesta(2, 'a', this)">
+                        A) Mutualismo (ambos se benefician)
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(2, 'b', this)">
+                        B) Competencia (luchan por lo mismo)
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(2, 'c', this)">
+                        C) Parasitismo (uno gana, otro pierde)
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(2, 'd', this)">
+                        D) Depredación (comer a otro animal)
+                    </div>
+                    <div class="retroalimentacion" id="feedback-2"></div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 3 -->
+            <div class="actividad" id="actividad-3">
+                <h2 class="titulo-actividad">🎯 Actividad 3: Identifica el tipo de relación</h2>
+                <div class="puntuacion-actividad">Valor: <strong>1 punto</strong></div>
+
+                <div class="pregunta">
+                    <p>Dos leones en la sabana encuentran el mismo animal de presa. Ambos lo quieren para comer. ¿Qué tipo de relación hay entre los dos leones?</p>
+                    <div class="opcion" onclick="verificarRespuesta(3, 'a', this)">
+                        A) Mutualismo
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(3, 'b', this)">
+                        B) Competencia (luchan por el mismo recurso)
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(3, 'c', this)">
+                        C) Parasitismo
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(3, 'd', this)">
+                        D) No hay relación
+                    </div>
+                    <div class="retroalimentacion" id="feedback-3"></div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 4 -->
+            <div class="actividad" id="actividad-4">
+                <h2 class="titulo-actividad">🎯 Actividad 4: ¿Verdadero o Falso?</h2>
+                <div class="puntuacion-actividad">Valor: <strong>1 punto</strong></div>
+
+                <div class="pregunta">
+                    <p>Una planta produce oxígeno. Los animales respiran este oxígeno. Si desaparecen todas las plantas, muchos animales no podrían vivir. Esto es un ejemplo de INTERDEPENDENCIA.</p>
+                    <div class="opcion" onclick="verificarRespuesta(4, 'v', this)">
+                        ✓ Verdadero
+                    </div>
+                    <div class="opcion" onclick="verificarRespuesta(4, 'f', this)">
+                        ✗ Falso
+                    </div>
+                    <div class="retroalimentacion" id="feedback-4"></div>
+                </div>
+            </div>
+
+            <!-- RESULTADO FINAL -->
+            <div class="pantalla-resultado" id="resultado">
+                <div class="sello-resultado" id="sello-resultado">⭐</div>
+                <h2 class="resultado-titulo" id="titulo-resultado">¡Tarea Completada!</h2>
+                <p style="color: #666; font-size: 1.1em; margin-bottom: 20px;" id="mensaje-resultado">
+                    Excelente trabajo. Aprendiste sobre la interdependencia de los seres vivos.
+                </p>
+                <div class="puntuacion-final">
+                    <div>Tu puntuación final:</div>
+                    <div class="puntuacion-grande" id="puntuacion-total">4/4</div>
+                </div>
+                <p style="color: #666; font-size: 1em; margin-bottom: 30px;" id="texto-final">
+                    Recuerda: Todos los seres vivos dependen unos de otros. ¡La naturaleza es un sistema conectado! 🌍💚
+                </p>
+                <button class="boton-reiniciar boton-descargar" id="boton-descargar" onclick="descargarResultados()" style="display: block;">📥 Descargar resultados</button>
+                <button class="boton-reiniciar" onclick="reiniciarTarea()">Hacer la tarea de nuevo</button>
+            </div>
+
+            <!-- NAVEGACIÓN -->
+            <div class="navegacion" id="navegacion">
+                <button class="boton-nav" id="boton-anterior" onclick="actividadAnterior()" disabled>⬅️ Anterior</button>
+                <span class="indicador-progreso">Actividad <span id="actividad-actual">1</span> de 4</span>
+                <button class="boton-nav" id="boton-siguiente" onclick="actividadSiguiente()">Siguiente ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let actividadActual = 1;
+        let respuestasCorrectas = {
+            1: false,
+            2: false,
+            3: false,
+            4: false
+        };
+
+        // Sistema de respuestas correctas
+        const respuestasValidas = {
+            1: 'b', // Alimento, agua, aire y lugar
+            2: 'a', // Mutualismo
+            3: 'b', // Competencia
+            4: 'v'  // Verdadero
+        };
+
+        function verificarRespuesta(actividad, respuesta, elemento) {
+            const feedback = document.getElementById(`feedback-${actividad}`);
+            
+            // Remover selecciones previas
+            elemento.parentElement.querySelectorAll('.opcion').forEach(op => {
+                op.classList.remove('seleccionada', 'correcta', 'incorrecta');
+            });
+
+            elemento.classList.add('seleccionada');
+
+            if (respuesta === respuestasValidas[actividad]) {
+                elemento.classList.remove('seleccionada');
+                elemento.classList.add('correcta');
+                feedback.innerHTML = '✅ ¡Correcto! Excelente respuesta.';
+                feedback.classList.add('correcta');
+                respuestasCorrectas[actividad] = true;
+            } else {
+                elemento.classList.remove('seleccionada');
+                elemento.classList.add('incorrecta');
+                feedback.innerHTML = '❌ Intenta de nuevo. Piensa bien en el concepto.';
+                feedback.classList.add('incorrecta');
+                respuestasCorrectas[actividad] = false;
+            }
+        }
+
+        function actividadSiguiente() {
+            if (actividadActual < 4) {
+                document.getElementById(`actividad-${actividadActual}`).classList.remove('activa');
+                actividadActual++;
+                document.getElementById(`actividad-${actividadActual}`).classList.add('activa');
+                actualizarNavegacion();
+                window.scrollTo(0, 0);
+            } else {
+                mostrarResultado();
+            }
+        }
+
+        function actividadAnterior() {
+            if (actividadActual > 1) {
+                document.getElementById(`actividad-${actividadActual}`).classList.remove('activa');
+                actividadActual--;
+                document.getElementById(`actividad-${actividadActual}`).classList.add('activa');
+                actualizarNavegacion();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function actualizarNavegacion() {
+            document.getElementById('actividad-actual').textContent = actividadActual;
+            document.getElementById('boton-anterior').disabled = actividadActual === 1;
+            document.getElementById('boton-siguiente').textContent = actividadActual === 4 ? 'Ver resultado ✅' : 'Siguiente ➡️';
+        }
+
+        function mostrarResultado() {
+            // Calcular puntuación
+            let puntos = 0;
+            for (let i = 1; i <= 4; i++) {
+                if (respuestasCorrectas[i]) puntos++;
+            }
+
+            document.getElementById('puntuacion-total').textContent = `${puntos}/4`;
+
+            // Personalizar mensaje según puntuación
+            const sello = document.getElementById('sello-resultado');
+            const titulo = document.getElementById('titulo-resultado');
+            const mensaje = document.getElementById('mensaje-resultado');
+            const textoFinal = document.getElementById('texto-final');
+            const botonDescargar = document.getElementById('boton-descargar');
+
+            if (puntos === 4) {
+                sello.textContent = '⭐';
+                titulo.textContent = '¡Excelente! ¡Tarea Completada!';
+                mensaje.textContent = 'Excelente trabajo. ¡Aprendiste perfectamente sobre la interdependencia de los seres vivos!';
+                textoFinal.textContent = 'Recuerda: Todos los seres vivos dependen unos de otros. ¡La naturaleza es un sistema conectado! 🌍💚';
+                botonDescargar.style.display = 'inline-block';
+            } else if (puntos === 3) {
+                sello.textContent = '👍';
+                titulo.textContent = '¡Buen intento!';
+                mensaje.textContent = 'Obtuviste ' + puntos + ' de 4 puntos. ¡Casi lo logras! Revisaste bien la mayoría del contenido.';
+                textoFinal.textContent = 'Intenta de nuevo para obtener la puntuación perfecta. Puedes hacerlo mejor. 💪';
+                botonDescargar.style.display = 'none';
+            } else if (puntos === 2) {
+                sello.textContent = '📚';
+                titulo.textContent = 'Necesitas estudiar más';
+                mensaje.textContent = 'Obtuviste ' + puntos + ' de 4 puntos. ¡No te desanimes! La práctica hace al maestro.';
+                textoFinal.textContent = 'Revisa nuevamente los conceptos de interdependencia, simbiosis y competencia. ¡Intenta de nuevo! 📖';
+                botonDescargar.style.display = 'none';
+            } else if (puntos === 1) {
+                sello.textContent = '💭';
+                titulo.textContent = 'Vuelve a intentarlo';
+                mensaje.textContent = 'Obtuviste ' + puntos + ' de 4 puntos. Parece que necesitas repasar los conceptos.';
+                textoFinal.textContent = 'Regresa a la guía interactiva de la lección y repasa cada concepto. ¡Puedes hacerlo mucho mejor! 🌟';
+                botonDescargar.style.display = 'none';
+            } else {
+                sello.textContent = '🔄';
+                titulo.textContent = 'Intenta de nuevo';
+                mensaje.textContent = 'Obtuviste ' + puntos + ' de 4 puntos. ¡Aún hay mucho que aprender!';
+                textoFinal.textContent = 'Vuelve a ver la lección sobre interdependencia de los seres vivos y luego intenta la tarea de nuevo. ¡Tú puedes! 💪';
+                botonDescargar.style.display = 'none';
+            }
+
+            document.getElementById('navegacion').style.display = 'none';
+            document.getElementById('actividad-4').classList.remove('activa');
+            document.getElementById('resultado').classList.add('activa');
+            window.scrollTo(0, 0);
+        }
+
+        function descargarResultados() {
+            if (typeof html2canvas === 'undefined') {
+                alert('No se puede descargar en este navegador. Intenta con Chrome o Firefox.');
+                return;
+            }
+
+            const elemento = document.querySelector('.pantalla-resultado.activa');
+            
+            html2canvas(elemento, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const fecha = new Date().toLocaleDateString('es-ES').replace(/\//g, '-');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `Tarea_Interdependencia_${fecha}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }).catch(err => {
+                console.error('Error:', err);
+                alert('Error al descargar. Intenta con otro navegador.');
+            });
+        }
+
+        function reiniciarTarea() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
